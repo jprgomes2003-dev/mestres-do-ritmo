@@ -1,0 +1,2160 @@
+/* =====================================================
+   TELA — FASE (QUIZ "QUAL É O COMPASSO?")
+
+   ===================================================== */
+
+/* ---------- tela cheia da fase ---------- */
+
+#telaFase {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    width: 100dvw;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;   /* novo */
+    align-items: center;
+    /* justify-content: center;  <- remover essa linha */
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    z-index: 100;
+}
+
+/* ---------- base genérica de .tela (usada pelos mapas
+   intermediário/avançado) ---------- */
+
+.tela {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    width: 100dvw;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 24px 16px;
+    z-index: 100;
+}
+
+/* ---------- fundo da fase ---------- */
+
+.background-fase {
+    position: fixed;
+    inset: 0;
+    background-color: #08090c;
+    background-image: url("../img/fundo-fase.jpg");
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    z-index: -1;
+}
+
+.background-fase::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(8, 4, 2, .25);
+}
+
+/* =====================================================
+   CONTAINER PRINCIPAL DA FASE
+   ===================================================== */
+
+.fase-container {
+    width: 100%;
+    max-width: 920px;
+    margin: auto;             /* era "0 auto" — agora centraliza verticalmente quando cabe, e "solta" quando o conteúdo é maior, liberando o scroll até o topo */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: clamp(14px, 4vh, 40px) clamp(14px, 4vw, 32px);
+    gap: 4px;
+    box-sizing: border-box;
+}
+
+.fase-container > * + * {
+    margin-top: 2px;
+}
+
+/* ---------- cabeçalho (faixa "FASE X" + título) ---------- */
+
+.fase-header {
+    /* grid de 3 colunas: o selo "FASE X" fica na coluna central e o
+       cronômetro (#faseTimer, criado pelo home.js) ocupa a MESMA célula,
+       encaixado dentro do selo, à direita */
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    justify-items: center;
+    align-items: center;
+    row-gap: clamp(6px, 1.4vh, 10px);
+    margin-bottom: clamp(4px, 1vh, 6px);
+    width: 100%;
+}
+
+.fase-header > span {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+.fase-header > h2 {
+    grid-column: 1 / -1;
+    grid-row: 2;
+}
+
+.fase-header > span {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: clamp(6px, 1.4vw, 10px);
+    padding: clamp(6px, 1.4vh, 9px) clamp(16px, 4vw, 30px);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(10px, 2.2vw, 13px);
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--gold-bright);
+    background: linear-gradient(180deg, var(--burgundy), #2c0d0a 70%, #1a0705);
+    border: 1px solid var(--gold-deep);
+    border-radius: 6px;
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.12),
+        0 6px 16px var(--shadow-soft);
+}
+
+/* o selo vira uma placa em duas partes: [ ✦ FASE 3 ✦ | ⏱ 0:48 ]
+   --timer-w = largura do segmento do cronômetro (reservada no selo) */
+.fase-header { --timer-w: clamp(86px, 22vw, 98px); }
+
+.fase-header:has(.fase-timer) > span {
+    padding-right: calc(var(--timer-w) + clamp(12px, 3vw, 18px));
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.12),
+        inset 0 0 0 1px rgba(212, 169, 74, .18),
+        0 6px 16px var(--shadow-soft),
+        0 0 22px rgba(212, 169, 74, .12);
+}
+
+.fase-header > span::before,
+.fase-header > span::after {
+    content: "\2726";
+    font-size: clamp(8px, 1.6vw, 10px);
+    color: var(--gold);
+    opacity: .85;
+}
+
+.fase-header h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(10px, 5.0vw, 30px);
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    background: linear-gradient(180deg, var(--gold-bright) 10%, var(--gold) 55%, var(--gold-bright) 92%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 10px var(--glow-gold));
+    display: flex;
+    align-items: center;
+    gap: clamp(8px, 2vw, 14px);
+}
+
+.fase-header h2::before,
+.fase-header h2::after {
+    content: "";
+    width: clamp(16px, 4vw, 34px);
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-deep));
+    opacity: .8;
+    flex: 0 0 auto;
+}
+
+.fase-header h2::after {
+    background: linear-gradient(90deg, var(--gold-deep), transparent);
+}
+
+/* ---------- pergunta / enunciado ---------- */
+
+.fase-pergunta {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.fase-pergunta p {
+    margin: 0 0 clamp(12px, 2.6vh, 22px);
+    max-width: 640px;
+    text-align: center;
+    font-family: var(--font-body);
+    font-style: italic;
+    font-size: clamp(13px, 2.6vw, 20px);
+    color: var(--parchment);
+    opacity: .9;
+}
+
+/* =====================================================
+   PARTITURA — MOLDURA COM PROPORÇÃO DINÂMICA
+   -----------------------------------------------------
+   A altura NUNCA é fixada diretamente — ela é sempre
+   consequência de aspect-ratio (definido via JS a partir
+   da imagem real) + max-height (teto de segurança).
+   NENHUMA media query abaixo define "height:" para
+   .partitura-viewport — só isso garante que a proporção
+   real da imagem seja respeitada em qualquer tela.
+   ===================================================== */
+
+.fase-partitura {
+    width: 100%;
+    max-width: 880px;
+    margin: 0 auto clamp(14px, 3vh, 26px);
+    position: relative;
+}
+
+.partitura-viewport {
+    position: relative;
+    width: 100%;
+
+    /* fallback só usado antes do JS calcular a proporção real */
+    aspect-ratio: var(--partitura-ratio, 5 / 1);
+
+    max-height: clamp(84px, 34vh, 350px);
+
+    overflow: hidden;
+    border-radius: clamp(10px, 2vw, 16px);
+
+    background: radial-gradient(ellipse at center, #3d2410 0%, #1a0f05 85%);
+
+    border: 1px solid var(--gold-deep);
+    box-shadow:
+        inset 0 0 40px rgba(0, 0, 0, .6),
+        inset 0 0 0 1px rgba(212, 169, 74, .15),
+        0 10px 26px rgba(0, 0, 0, .5);
+}
+
+.partitura-viewport::before {
+    content: "";
+    position: absolute;
+    inset: clamp(5px, 1.2vw, 8px);
+    border: 1px solid rgba(212, 169, 74, .25);
+    border-radius: clamp(6px, 1.4vw, 10px);
+    pointer-events: none;
+    z-index: 1;
+}
+
+
+
+.partitura-movimento {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.partitura-movimento img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    filter: drop-shadow(0 8px 18px var(--shadow-soft));
+}
+/* =====================================================
+   BOTÃO MOSTRAR — ABAIXO DA PARTITURA (fluxo normal)
+   ===================================================== */
+
+.partitura-mostrar-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(5px, 1.4vw, 8px);
+
+    width: fit-content;
+    margin: clamp(12px, 2.6vh, 20px) auto 0;
+
+    padding: clamp(9px, 2.4vw, 14px) clamp(24px, 6vw, 40px);
+
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: .05em;
+    font-size: clamp(12px, 2.6vw, 15px);
+
+    white-space: nowrap;
+}
+
+.partitura-mostrar-btn i {
+    font-size: clamp(15px, 3.2vw, 20px);
+}
+
+/* =====================================================
+   FAIXA DE COMPASSO (antiga cortina)
+   -----------------------------------------------------
+   Em vez de uma cortina marrom que cobre toda a
+   partitura, agora é apenas uma faixa estreita que
+   acompanha o compasso. A posição (left) e a largura
+   são definidas via JS durante a música.
+   ===================================================== */
+
+.partitura-reveal,
+#partituraReveal {
+    position: absolute;
+    top: 7%;
+    bottom: 7%;
+    height: auto;
+    right: auto;
+    width: clamp(12px, 1.5vw, 20px);
+
+    border: 1px solid rgba(245, 215, 138, .68);
+    border-radius: 4px;
+    background: linear-gradient(
+        90deg,
+        rgba(74, 23, 18, .38),
+        rgba(42, 21, 13, .72) 50%,
+        rgba(74, 23, 18, .38)
+    );
+    box-shadow:
+        0 0 0 1px rgba(36, 18, 7, .28),
+        0 0 10px rgba(212, 169, 74, .32);
+
+    opacity: 0;
+    pointer-events: none;
+    z-index: 5;
+    transition: left .08s linear, opacity .3s ease;
+}
+
+/* =====================================================
+   TOQUE DE PREPARAÇÃO NA PARTITURA (3s antes de começar)
+   ===================================================== */
+
+.partitura-viewport.partitura-toque {
+    animation: pulsoPartituraToque 1s ease-in-out 3;
+}
+
+@keyframes pulsoPartituraToque {
+    0%, 100% {
+        box-shadow:
+            inset 0 0 40px rgba(0, 0, 0, .6),
+            inset 0 0 0 1px rgba(212, 169, 74, .15),
+            0 10px 26px rgba(0, 0, 0, .5);
+        filter: brightness(1);
+    }
+    50% {
+        box-shadow:
+            inset 0 0 40px rgba(0, 0, 0, .6),
+            inset 0 0 0 1px rgba(212, 169, 74, .15),
+            0 0 28px var(--gold, #d4a94a);
+        filter: brightness(1.18);
+    }
+}
+
+.partitura-toque-cursor {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3px;
+    height: 100%;
+    z-index: 6;
+    background: var(--gold, #d4a94a);
+    box-shadow: 0 0 12px 2px var(--gold, #d4a94a);
+    animation: varrerPartituraToque 3s linear forwards;
+    pointer-events: none;
+}
+
+@keyframes varrerPartituraToque {
+    from { left: 0%; }
+    to   { left: 100%; }
+}
+
+.partitura-toque-numero {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 7;
+
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(40px, 10vw, 90px);
+    line-height: 1;
+    color: var(--gold, #d4a94a);
+
+    text-shadow:
+        0 0 15px rgba(212, 169, 74, .9),
+        0 0 40px rgba(212, 169, 74, .5);
+
+    pointer-events: none;
+    opacity: 0;
+}
+
+.partitura-toque-numero--pop {
+    animation: popNumeroToque 1s ease-out forwards;
+}
+
+@keyframes popNumeroToque {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(.4);
+    }
+    20% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.15);
+    }
+    35% {
+        transform: translate(-50%, -50%) scale(1);
+    }
+    78% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(.85);
+    }
+}
+
+/* =====================================================
+   ENTRADA SUAVE DA PARTITURA
+   -----------------------------------------------------
+   A partitura aparece delicadamente durante a contagem
+   (3, 2, 1) e termina nítida no início do desafio.
+   A classe .partitura-entrada-suave é adicionada via JS.
+   ===================================================== */
+
+.partitura-movimento.partitura-entrada-suave,
+#partituraMovimento.partitura-entrada-suave {
+    animation: revelarPartituraNaContagem 4s cubic-bezier(.22, .8, .28, 1) both;
+}
+
+@keyframes revelarPartituraNaContagem {
+    0% {
+        opacity: 0;
+        filter: sepia(.45) blur(3px);
+    }
+    28% {
+        opacity: .36;
+        filter: sepia(.3) blur(1.8px);
+    }
+    72% {
+        opacity: .82;
+        filter: sepia(.12) blur(.4px);
+    }
+    100% {
+        opacity: 1;
+        filter: none;
+    }
+}
+
+/* =====================================================
+   ALTERNATIVAS
+   ===================================================== */
+
+.fase-alternativas {
+    width: 100%;
+    max-width: 780px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(8px, 1.8vw, 16px);
+    margin: 0 auto clamp(14px, 3vh, 26px);
+}
+
+.fase-alternativas button,
+.fase-alternativa {
+    min-height: clamp(48px, 9vh, 78px);
+    padding: clamp(6px, 1.4vh, 10px) clamp(4px, 1.4vw, 8px);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(15px, 3.4vw, 24px);
+    transition: opacity .3s ease, filter .3s ease;
+}
+
+/* bloqueadas até o cronômetro do desafio começar */
+.fase-alternativas button:disabled,
+.fase-alternativa:disabled {
+    opacity: .45;
+    filter: grayscale(.3);
+    cursor: not-allowed;
+}
+
+/* =====================================================
+   BOTÃO RESPONDER
+   -----------------------------------------------------
+   Seletor reforçado com #telaFase na frente
+   para vencer qualquer regra genérica de style.css que
+   force position:fixed/bottom:0 nesse botão (causa do
+   bug de "barra no rodapé").
+   ===================================================== */
+
+#telaFase .fase-responder,
+#telaFase #btnResponderFase {
+    position: static !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    top: auto !important;
+    width: auto !important;
+    min-width: clamp(180px, 40vw, 260px);
+    max-width: 100%;
+    height: clamp(44px, 7vh, 54px);
+    padding: 0 clamp(20px, 5vw, 40px);
+    margin: clamp(4px, 1vh, 8px) auto clamp(4px, 1vh, 8px) !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: .1em;
+    font-size: clamp(13px, 2.6vw, 16px);
+}
+
+/* ---------- oculto até o desafio começar ----------
+   Some por padrão e só aparece (fade + leve subida)
+   quando iniciarCronometro() adiciona a classe abaixo,
+   ou seja, quando o desafio realmente começa. */
+
+#telaFase .fase-responder,
+#telaFase #btnResponderFase {
+    opacity: 0;
+    transform: translateY(14px) scale(.96);
+    pointer-events: none;
+    transition: opacity .5s ease, transform .5s ease;
+}
+
+#telaFase .fase-responder.fase-responder-visivel,
+#telaFase #btnResponderFase.fase-responder-visivel {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    #telaFase .fase-responder,
+    #telaFase #btnResponderFase {
+        transition: opacity .3s ease;
+        transform: none;
+    }
+
+}
+
+/* ---------- modo "Tente novamente" (após errar) ---------- */
+
+#telaFase .fase-responder.modo-reiniciar,
+#telaFase #btnResponderFase.modo-reiniciar {
+    background: linear-gradient(180deg, #8a2f28 0%, #6e211d 55%, #4a1712 100%);
+    border-color: #c1453f;
+    box-shadow:
+        0 5px 0 #3d0f0c,
+        0 12px 22px rgba(0, 0, 0, .5),
+        inset 0 1px 0 rgba(255,255,255,.12);
+}
+
+#telaFase .fase-responder.modo-reiniciar:hover:not(:disabled),
+#telaFase #btnResponderFase.modo-reiniciar:hover:not(:disabled) {
+    filter: brightness(1.12);
+    box-shadow:
+        0 7px 0 #3d0f0c,
+        0 16px 28px rgba(0, 0, 0, .5),
+        0 0 20px rgba(193,69,63,.4);
+}
+
+/* ---------- modo "Tente novamente" (tempo esgotado) ----------
+   O botão fica em evidência e pulsa até o jogador clicar. */
+
+#telaFase .fase-responder.modo-tempo-esgotado,
+#telaFase #btnResponderFase.modo-tempo-esgotado {
+    opacity: 1;
+    filter: brightness(1.18);
+    animation: pulsarTempoEsgotado 1s ease-in-out infinite;
+}
+
+@keyframes pulsarTempoEsgotado {
+    0%, 100% {
+        transform: translateY(0) scale(1);
+        box-shadow:
+            0 var(--btn-depth) 0 var(--btn-edge),
+            0 calc(var(--btn-depth) + 5px) 16px var(--shadow-soft),
+            0 0 0 0 rgba(193, 69, 63, .55);
+    }
+    50% {
+        transform: translateY(-2px) scale(1.04);
+        box-shadow:
+            0 calc(var(--btn-depth) + 2px) 0 var(--btn-edge),
+            0 calc(var(--btn-depth) + 10px) 22px var(--shadow-soft),
+            0 0 0 10px rgba(193, 69, 63, 0);
+    }
+}
+
+/* ---------- feedback ---------- */
+/* =====================================================
+   FEEDBACK — BALÃO FLUTUANTE SOBRE A PARTITURA
+   -----------------------------------------------------
+   top/left são definidos via JS (posicionarFeedbackSobrePartitura),
+   centralizados no meio de #partituraViewport. O CSS só
+   cuida do tamanho, cor e animação de entrada/saída.
+   ===================================================== */
+
+.fase-feedback {
+    position: fixed;
+    top: 50%;   /* fallback antes do JS calcular */
+    left: 50%;
+
+    width: min(88vw, 460px);
+    max-width: 460px;
+    margin: 0;
+
+    padding: clamp(10px, 2vh, 14px) clamp(16px, 3.6vw, 22px);
+    border-radius: 14px;
+
+    font-family: var(--font-display);
+    font-size: clamp(12px, 2.4vw, 15px);
+    letter-spacing: .02em;
+    line-height: 1.4;
+    text-align: center;
+
+    border: 1px solid var(--gold-deep);
+    background: linear-gradient(180deg, #2a1a10, #170c08 85%);
+    color: var(--parchment);
+
+    box-shadow:
+        0 12px 30px rgba(0, 0, 0, .55),
+        0 0 0 1px rgba(212, 169, 74, .15),
+        inset 0 1px 0 rgba(255,255,255,.08);
+
+    z-index: 60;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(.94);
+    transition: opacity .22s ease, transform .22s ease;
+}
+
+/* mostrado via JS com style.display = "block" */
+.fase-feedback[style*="display: block"],
+.fase-feedback[style*="display:block"] {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    pointer-events: auto;
+}
+
+.fase-feedback.correto,
+.fase-feedback.correta {
+    border-color: #6fbf73;
+    color: #d9ffe4;
+    background: linear-gradient(180deg, #1c3d2a, #0e2117 85%);
+}
+
+.fase-feedback.incorreto,
+.fase-feedback.errado {
+    border-color: #c1453f;
+    color: #ffe1df;
+    background: linear-gradient(180deg, #3d1c1c, #210e0e 85%);
+}
+
+/* ---------- balão mais estreito em celulares ---------- */
+
+@media (max-width: 480px) {
+
+    .fase-feedback {
+        width: min(84vw, 300px);
+        padding: 8px 14px;
+        font-size: 12px;
+        border-radius: 10px;
+    }
+}
+
+/* ---------- ainda mais estreito em telas muito pequenas ---------- */
+
+@media (max-width: 320px) {
+
+    .fase-feedback {
+        width: 78vw;
+        padding: 6px 10px;
+        font-size: 11px;
+        border-radius: 8px;
+    }
+}
+/* ---------- voltar ---------- */
+
+.fase-voltar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    padding: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-size: 13px;
+    letter-spacing: .06em;
+    color: var(--gold);
+    transition: color .2s ease;
+}
+
+.fase-voltar:hover {
+    color: var(--gold-bright);
+}
+
+
+/* =====================================================
+   BREAKPOINTS — DISPOSITIVOS ESPECÍFICOS
+   ===================================================== */
+
+/* ---------- telas dobráveis / muito estreitas
+   (Galaxy Fold fechado, ~280–320px) ---------- */
+
+@media (max-width: 320px) {
+
+    .fase-container {
+        gap: 6px;
+        padding: 10px 8px;
+    }
+
+    .fase-alternativas {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+
+    .partitura-viewport {
+        height: clamp(60px, 18vh, 130px);
+        border-radius: 8px;
+    }
+
+    .partitura-mostrar-btn {
+        padding: 6px 12px;
+        font-size: 10px;
+        gap: 4px;
+    }
+
+    .partitura-mostrar-btn i {
+        font-size: 12px;
+    }
+
+    .partitura-viewport::after {
+        display: none; /* ornamento decorativo some — sem espaço */
+    }
+
+    #telaFase .fase-responder {
+        width: 100% !important;
+        min-width: 0;
+    }
+}
+
+/* ---------- celulares pequenos (iPhone SE, Android
+   compactos) — 321px–375px ---------- */
+
+@media (min-width: 321px) and (max-width: 375px) {
+
+    .fase-container {
+        gap: 8px;
+        padding: 12px 10px;
+    }
+
+    .fase-alternativas {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .partitura-viewport {
+        height: clamp(76px, 20vh, 160px);
+        border-radius: 10px;
+    }
+
+    .partitura-movimento {
+        padding: 5px;
+    }
+
+    .partitura-mostrar-btn {
+        padding: 8px 16px;
+        gap: 5px;
+    }
+
+    .partitura-mostrar-btn i {
+        font-size: 14px;
+    }
+
+    #telaFase .fase-responder {
+        width: 100% !important;
+        max-width: 380px;
+        min-width: 0;
+    }
+}
+
+/* ---------- celulares médios/grandes em pé
+   (iPhone 12/13/14, Android padrão) — 376px–430px ---------- */
+
+@media (min-width: 376px) and (max-width: 430px) {
+
+    .fase-alternativas {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .partitura-viewport {
+        height: clamp(90px, 23vh, 190px);
+    }
+
+    #telaFase .fase-responder {
+        width: 100% !important;
+        max-width: 420px;
+        min-width: 0;
+    }
+}
+
+/* ---------- celulares grandes / phablets em pé
+   — 431px–600px ---------- */
+
+@media (min-width: 431px) and (max-width: 600px) {
+
+    .fase-alternativas {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+    }
+
+    .fase-alternativas button,
+    .fase-alternativa {
+        min-height: 64px;
+        font-size: 20px;
+    }
+
+    .partitura-viewport {
+        height: clamp(110px, 26vh, 220px);
+    }
+
+    #telaFase .fase-responder {
+        width: 100% !important;
+        max-width: 420px;
+        min-width: 0;
+    }
+}
+
+/* ---------- celulares deitados (altura pequena,
+   qualquer largura) — prioridade sobre largura ---------- */
+
+@media (max-height: 420px) and (orientation: landscape) {
+
+    .fase-container {
+        gap: 4px;
+        padding-block: 10px;
+    }
+
+    .fase-header {
+        margin-bottom: 2px;
+    }
+
+    .fase-pergunta p {
+        margin-bottom: 8px;
+    }
+
+    .fase-partitura {
+        margin-bottom: 8px;
+    }
+
+    .partitura-viewport {
+        height: clamp(64px, 46vh, 140px);
+        border-radius: 8px;
+    }
+
+    .partitura-legenda {
+        margin-bottom: 4px;
+    }
+
+    .partitura-mostrar-btn {
+        padding: 6px 14px;
+        font-size: 11px;
+    }
+
+    .partitura-mostrar-btn i {
+        font-size: 13px;
+    }
+
+    .fase-alternativas {
+        margin-bottom: 8px;
+    }
+
+    .fase-alternativas button,
+    .fase-alternativa {
+        min-height: 36px;
+        font-size: 15px;
+    }
+
+    #telaFase .fase-responder,
+    #telaFase #btnResponderFase {
+        height: 38px;
+        margin: 2px auto !important;
+    }
+
+    .fase-feedback {
+        padding: 8px 14px;
+    }
+}
+
+@media (min-height: 421px) and (max-height: 600px) and (orientation: landscape) {
+
+    .partitura-viewport {
+        height: clamp(90px, 40vh, 190px);
+    }
+
+    .fase-alternativas {
+        gap: 10px;
+    }
+}
+
+/* ---------- tablets em pé (iPad, Android tablets)
+   — 601px–900px de largura, retrato ---------- */
+
+@media (min-width: 601px) and (max-width: 900px) and (orientation: portrait) {
+
+    .fase-container {
+        max-width: 700px;
+    }
+
+    .fase-partitura {
+        max-width: 640px;
+    }
+
+    .partitura-viewport {
+        height: clamp(180px, 28vh, 300px);
+    }
+
+    .fase-alternativas {
+        max-width: 600px;
+    }
+}
+
+/* ---------- tablets deitados / notebooks pequenos
+   — 768px–1024px, paisagem ---------- */
+
+@media (min-width: 768px) and (max-width: 1024px) and (orientation: landscape) {
+
+    .partitura-viewport {
+        height: clamp(160px, 30vh, 280px);
+    }
+}
+
+/* ---------- desktop padrão — 1025px em diante ---------- */
+
+@media (min-width: 1025px) {
+
+    .fase-partitura {
+        max-width: 880px;
+    }
+
+    .partitura-viewport {
+        height: clamp(200px, 34vh, 350px);
+    }
+}
+
+/* ---------- telas muito grandes (monitores 1440p/4K,
+   TVs) — evita a moldura ficar minúscula perdida no
+   centro de uma tela enorme ---------- */
+
+@media (min-width: 1600px) {
+
+    .fase-container {
+        max-width: 1100px;
+    }
+
+    .fase-partitura {
+        max-width: 1100px;
+    }
+
+    .partitura-viewport {
+        height: clamp(260px, 32vh, 420px);
+    }
+
+    .fase-alternativas {
+        max-width: 960px;
+    }
+}
+
+/* ---------- suporte a notch/ilha dinâmica em telas
+   deitadas (iPhone landscape) ---------- */
+
+@media (orientation: landscape) {
+
+    .fase-partitura {
+        padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+    }
+}
+
+/* ---------- preferência por movimento reduzido ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .partitura-movimento,
+    .partitura-mostrar-btn,
+    .partitura-reveal,
+    .fase-alternativas button,
+    .fase-alternativa,
+    #telaFase .fase-responder {
+        transition: none !important;
+    }
+}
+
+
+
+.fase-btn.fase-concluida {
+    box-shadow: 0 0 0 3px gold;
+}
+
+/* =====================================================
+   CRONÔMETRO DA FASE — segmento direito do selo "FASE X"
+   -----------------------------------------------------
+   O home.js cria o #faseTimer DENTRO de .fase-header. Aqui
+   ele ocupa a mesma célula do selo e vira o "lado direito"
+   da placa: encostado nas bordas, com divisória dourada.
+   ===================================================== */
+
+.fase-timer {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    align-self: stretch;
+    position: relative;
+    z-index: 20;
+
+    /* encaixa por dentro da borda do selo (1px) */
+    margin: 1px 1px 1px 0;
+    width: var(--timer-w);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 0 5px 5px 0;
+    border-left: 1px solid var(--gold-deep, rgba(245, 210, 122, .6));
+
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, .06), transparent 45%),
+        linear-gradient(180deg, #120805, #050201);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, .65);
+
+    text-transform: none;
+    pointer-events: none;
+
+    transition:
+        background .3s ease,
+        box-shadow .3s ease,
+        border-color .3s ease,
+        opacity .5s ease,
+        filter .5s ease;
+}
+
+.fase-timer-linha {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    font-family: var(--font-display, inherit);
+    font-size: clamp(13px, 3vw, 16px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: .04em;
+    font-variant-numeric: tabular-nums;
+
+    color: var(--gold-bright, #f5d27a);
+    text-shadow: 0 0 10px rgba(245, 210, 122, .45), 0 1px 2px rgba(0, 0, 0, .8);
+}
+
+.fase-timer-linha i {
+    font-size: .95em;
+    color: var(--gold, #d4a94a);
+}
+
+/* sem barra de progresso */
+.fase-timer-barra {
+    display: none;
+}
+
+/* ---------- estado de atenção (<= 20s) ---------- */
+
+.fase-timer.tempo-atencao {
+    border-left-color: #e0a542;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, .65), inset 0 0 14px rgba(224, 165, 66, .28);
+}
+
+.fase-timer.tempo-atencao .fase-timer-linha {
+    color: #f2b357;
+}
+
+.fase-timer.tempo-atencao .fase-timer-linha i {
+    color: #f2b357;
+}
+
+/* ---------- estado crítico (<= 10s) ---------- */
+
+.fase-timer.tempo-critico {
+    border-left-color: #c94b3f;
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, .05), transparent 45%),
+        linear-gradient(180deg, #2a0c09, #120403);
+    animation: fase-timer-critico-pulso .9s ease-in-out infinite;
+}
+
+.fase-timer.tempo-critico .fase-timer-linha,
+.fase-timer.tempo-critico .fase-timer-linha i {
+    color: #ff6b5e;
+    text-shadow: 0 0 10px rgba(255, 107, 94, .6), 0 1px 2px rgba(0, 0, 0, .8);
+}
+
+/* pulso só no brilho interno (sem escala, para o segmento
+   continuar colado nas bordas do selo) */
+@keyframes fase-timer-critico-pulso {
+    0%, 100% { box-shadow: inset 0 2px 6px rgba(0, 0, 0, .65), inset 0 0 6px  rgba(201, 75, 63, .25); }
+    50%      { box-shadow: inset 0 2px 6px rgba(0, 0, 0, .65), inset 0 0 18px rgba(201, 75, 63, .65); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .fase-timer.tempo-critico {
+        animation: none;
+    }
+}
+
+/* ---------- apagado antes de começar a partida ---------- */
+
+.fase-timer.fase-timer--apagado {
+    opacity: .45;
+    filter: grayscale(.6);
+}
+
+/* ---------- telas estreitas (<= 380px): só os segundos ---------- */
+
+@media (max-width: 380px) {
+
+    .fase-header {
+        --timer-w: 58px;
+    }
+
+    .fase-timer-linha {
+        font-size: 13px;
+    }
+
+    .fase-timer-linha i {
+        display: none;
+    }
+}
+
+
+/* =====================================================
+   MENSAGEM "PREPARADO PARA O DESAFIO?"
+   ===================================================== */
+
+.fase-preparacao {
+    position: absolute;
+
+    inset: 0;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+    gap: clamp(4px, 1.2vh, 10px);
+
+    text-align: center;
+
+    z-index: 20;
+
+    padding: clamp(12px, 3vw, 22px);
+
+    pointer-events: none;
+
+    color: #f5d27a;
+
+    background: radial-gradient(ellipse at center, rgba(61, 36, 16, .5) 0%, rgba(15, 9, 4, .55) 70%, transparent 100%);
+
+    animation: fase-preparacao-entrada .45s ease both;
+}
+.fase-preparacao-icone {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: clamp(34px, 8vw, 50px);
+    height: clamp(34px, 8vw, 50px);
+
+    margin-bottom: clamp(2px, .8vh, 6px);
+
+    border-radius: 50%;
+
+    background: radial-gradient(circle, rgba(245, 210, 122, .2), rgba(20, 12, 5, .5));
+    border: 1px solid rgba(245, 210, 122, .6);
+
+    color: #f5d27a;
+    font-size: clamp(15px, 3.6vw, 22px);
+
+    animation: fase-preparacao-pulso 2.4s ease-in-out infinite;
+}
+
+/* anel de contagem — um "ponteiro" de luz varrendo o círculo
+   continuamente, como um cronômetro rodando, para deixar claro
+   que o tempo vai começar a valer assim que o jogador clicar */
+.fase-preparacao-icone::before {
+    content: "";
+    position: absolute;
+    inset: -6px;
+
+    border-radius: 50%;
+
+    background: conic-gradient(
+        from 0deg,
+        rgba(245, 210, 122, .95) 0deg,
+        rgba(245, 210, 122, 0) 60deg,
+        rgba(245, 210, 122, 0) 360deg
+    );
+
+    /* a máscara deixa só o ANEL visível (miolo vazado),
+       então o degradê parece girar em volta do ícone */
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+
+    animation: fase-preparacao-varredura 2.4s linear infinite;
+}
+
+/* o ícone "tica" a cada segundo — reforça a sensação de
+   contagem regressiva prestes a começar */
+.fase-preparacao-icone i {
+    display: inline-block;
+    animation: fase-preparacao-tic 1.2s steps(1, end) infinite;
+}
+
+@keyframes fase-preparacao-varredura {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+
+@keyframes fase-preparacao-tic {
+    0%, 90%  { transform: scale(1); }
+    95%      { transform: scale(1.12); }
+    100%     { transform: scale(1); }
+}
+
+.fase-preparacao strong:first-child {
+    font-family: var(--font-display, inherit);
+    font-size: clamp(16px, 3.4vw, 26px);
+    letter-spacing: .02em;
+
+    margin-bottom: 2px;
+
+    text-shadow:
+        0 2px 4px rgba(0, 0, 0, 0.8),
+        0 0 16px rgba(245, 210, 122, .5);
+}
+
+.fase-preparacao span {
+    font-family: var(--font-body, inherit);
+    font-style: italic;
+    font-size: clamp(12px, 2.4vw, 17px);
+
+    color: #e8d8b0;
+    opacity: .92;
+}
+
+.fase-preparacao span strong {
+    font-style: normal;
+    color: #f5d27a;
+}
+
+@keyframes fase-preparacao-entrada {
+    from {
+        opacity: 0;
+        transform: scale(.94) translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes fase-preparacao-pulso {
+    0%, 100% {
+        box-shadow: 0 0 10px rgba(245, 210, 122, .45);
+    }
+    50% {
+        box-shadow: 0 0 22px rgba(245, 210, 122, .8);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .fase-preparacao,
+    .fase-preparacao-icone,
+    .fase-preparacao-icone::before,
+    .fase-preparacao-icone i {
+        animation: none;
+    }
+}
+
+/* =====================================================
+   BOTÃO "?" BLOQUEADO (manual indisponível antes de
+   o desafio começar)
+   ===================================================== */
+
+.help-btn .icon-btn.manual-bloqueado {
+    opacity: .45;
+    filter: grayscale(.4);
+    cursor: not-allowed;
+}
+
+/* =====================================================
+   MANUAL DO MAESTRO — INDICADOR DE CRONÔMETRO E PAUSA
+   -----------------------------------------------------
+   Usa as mesmas variáveis e o mesmo visual dourado/
+   pergaminho da fase.
+   Elemento criado por manual-cronometro.js:
+   #manualCronometro > [data-campo="tempo"] + [data-campo="pausa"]
+   ===================================================== */
+
+#manualCronometro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 2px 14px;
+
+    width: fit-content;
+    max-width: 100%;
+    margin: clamp(4px, 1vh, 8px) auto 0;
+    padding: clamp(3px, .8vh, 5px) clamp(10px, 2.6vw, 16px);
+    box-sizing: border-box;
+
+    font-family: var(--font-display, inherit);
+    font-weight: 700;
+    font-size: clamp(10px, 2.3vw, 13px);
+    letter-spacing: .03em;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+    color: var(--gold-bright, #f5d27a);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .6);
+
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(42, 26, 16, .94), rgba(20, 12, 5, .94));
+    border: 1px solid var(--gold-deep, rgba(245, 210, 122, .6));
+    box-shadow:
+        0 3px 10px rgba(0, 0, 0, .4),
+        inset 0 0 0 1px rgba(212, 169, 74, .15);
+
+    pointer-events: none;
+    user-select: none;
+    transition: border-color .3s ease, box-shadow .3s ease, opacity .3s ease;
+}
+
+#manualCronometro[hidden] {
+    display: none;
+}
+
+/* Quando o cabeçalho do manual não é encontrado */
+#manualCronometro.manual-cronometro--flutuante {
+    position: absolute;
+    top: clamp(6px, 1.4vh, 12px);
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    z-index: 5;
+}
+
+#manualCronometro .manual-cronometro__item {
+    white-space: nowrap;
+}
+
+/* ---------- pausa em andamento (cronômetro parado) ---------- */
+
+#manualCronometro[data-estado="pausado"] {
+    border-color: var(--gold, #d4a94a);
+    box-shadow:
+        0 3px 10px rgba(0, 0, 0, .4),
+        0 0 14px rgba(212, 169, 74, .45);
+}
+
+/* ---------- pausa esgotada (tempo voltou a correr) ---------- */
+
+#manualCronometro[data-estado="esgotada"] [data-campo="pausa"] {
+    color: #e8d8b0;
+    opacity: .85;
+}
+
+/* ---------- fase encerrada ---------- */
+
+#manualCronometro[data-estado="encerrada"] {
+    opacity: .8;
+}
+
+/* ---------- urgência do tempo (mesmos limites do .fase-timer) ---------- */
+
+#manualCronometro[data-urgencia="atencao"] {
+    border-color: #e0a542;
+    box-shadow:
+        0 3px 10px rgba(0, 0, 0, .4),
+        0 0 12px rgba(224, 165, 66, .4);
+}
+
+#manualCronometro[data-urgencia="atencao"] [data-campo="tempo"] {
+    color: #f2b357;
+}
+
+#manualCronometro[data-urgencia="critico"] {
+    border-color: #c94b3f;
+    box-shadow:
+        0 3px 10px rgba(0, 0, 0, .45),
+        0 0 14px rgba(201, 75, 63, .55);
+}
+
+#manualCronometro[data-urgencia="critico"] [data-campo="tempo"] {
+    color: #ff6b5e;
+}
+
+/* ---------- telas pequenas: empilha os dois itens ---------- */
+
+@media (max-width: 360px) {
+
+    #manualCronometro {
+        flex-direction: column;
+        gap: 0;
+        border-radius: 12px;
+        padding: 4px 12px;
+    }
+}
+
+/* ---------- celular deitado: ainda mais compacto ---------- */
+
+@media (max-height: 420px) and (orientation: landscape) {
+
+    #manualCronometro {
+        margin-top: 2px;
+        padding: 2px 10px;
+        font-size: 10px;
+    }
+}
+
+
+/* =====================================================
+   MANUAL DO MAESTRO — AVISO DA REGRA DA PAUSA (15s)
+   -----------------------------------------------------
+   Criado pelo home.js (#manualAvisoPausa), logo abaixo do
+   #manualCronometro. Explica ao jogador que o tempo da fase
+   fica pausado por até 15s ao abrir o manual e depois volta
+   a correr, podendo manter o manual aberto quanto quiser.
+   O texto é atualizado em tempo real pelo JS.
+   ===================================================== */
+
+#manualAvisoPausa {
+    display: block;
+    width: fit-content;
+    max-width: min(92%, 520px);
+    margin: clamp(4px, 1vh, 8px) auto 0;
+    padding: clamp(5px, 1vh, 7px) clamp(10px, 2.6vw, 14px);
+    box-sizing: border-box;
+
+    font-family: var(--font-body, inherit);
+    font-style: italic;
+    font-size: clamp(11px, 2.3vw, 14px);
+    line-height: 1.4;
+    text-align: center;
+    color: var(--parchment, #e8d8b0);
+
+    background: rgba(20, 12, 5, .6);
+    border: 1px solid rgba(212, 169, 74, .35);
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, .35);
+
+    pointer-events: none;
+    user-select: none;
+    transition: border-color .3s ease, box-shadow .3s ease;
+}
+
+#manualAvisoPausa strong {
+    font-style: normal;
+    color: var(--gold-bright, #f5d27a);
+}
+
+/* quando não há #manualCronometro para ancorar */
+#manualAvisoPausa.manual-aviso-pausa--flutuante {
+    position: fixed;
+    top: clamp(48px, 8vh, 70px);
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    z-index: 100000;
+}
+
+@media (max-height: 420px) and (orientation: landscape) {
+
+    #manualAvisoPausa {
+        margin-top: 2px;
+        padding: 3px 10px;
+        font-size: 10px;
+    }
+}
+
+
+/* =====================================================
+   DERROTA — mesma animação da vitória, em vermelho/âmbar
+   -----------------------------------------------------
+   O estado é a classe .fase-derrota em #telaFase
+   (e .fase-derrota--tempo quando o tempo acabou), colocada
+   por resultado-fase.js quando o botão Responder entra em
+   .modo-reiniciar, e removida ao clicar em "Tentar
+   novamente" (ou ao sair da fase).
+
+   Sequência (≈ 1,4s):
+     1. clarão nas bordas (vermelho = errou, âmbar = tempo)
+     2. a interface treme
+     3. a tela escurece, desfoca e perde a cor
+     4. a mensagem aparece num toast no topo + botão
+        "Tentar novamente" fixo embaixo
+     5. pulsação lenta de cor nas bordas
+   ===================================================== */
+
+#telaFase.fase-derrota {
+    --derrota-cor: rgba(193, 69, 63, .85);      /* errou */
+}
+
+#telaFase.fase-derrota--tempo {
+    --derrota-cor: rgba(226, 150, 48, .80);     /* tempo esgotado */
+}
+
+
+/* ---------- 1) cortina escura: escurece, desfoca, tira a cor ---------- */
+
+#telaFase.fase-derrota .fase-container::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    pointer-events: auto;          /* bloqueia cliques no que está por baixo */
+
+    background: radial-gradient(ellipse at center, rgba(20, 8, 4, .90) 0%, rgba(2, 1, 1, .97) 100%);
+    -webkit-backdrop-filter: blur(6px) grayscale(.9);
+    backdrop-filter: blur(6px) grayscale(.9);
+
+    animation: fase-derrota-escurecer .9s ease .35s both;
+}
+
+@keyframes fase-derrota-escurecer {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+
+/* ---------- 2) clarão de impacto + pulsação nas bordas ---------- */
+
+#telaFase.fase-derrota .fase-container::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 41;
+    pointer-events: none;
+
+    background: radial-gradient(ellipse at center, transparent 30%, var(--derrota-cor) 135%);
+
+    animation:
+        fase-derrota-clarao 1.5s ease-out both,
+        fase-derrota-respirar 3.2s ease-in-out 1.5s infinite;
+}
+
+@keyframes fase-derrota-clarao {
+    0%   { opacity: 0; }
+    10%  { opacity: 1; }
+    35%  { opacity: .35; }
+    100% { opacity: .45; }
+}
+
+@keyframes fase-derrota-respirar {
+    0%, 100% { opacity: .45; }
+    50%      { opacity: .15; }
+}
+
+
+/* ---------- 3) a interface treme no impacto ---------- */
+
+#telaFase.fase-derrota .fase-header,
+#telaFase.fase-derrota .fase-pergunta,
+#telaFase.fase-derrota .fase-partitura,
+#telaFase.fase-derrota .fase-alternativas {
+    animation: fase-derrota-tremer .45s cubic-bezier(.36, .07, .19, .97) both;
+}
+
+@keyframes fase-derrota-tremer {
+    0%, 100% { transform: translateX(0); }
+    12%      { transform: translateX(-9px); }
+    28%      { transform: translateX(8px); }
+    44%      { transform: translateX(-6px); }
+    60%      { transform: translateX(5px); }
+    76%      { transform: translateX(-3px); }
+    90%      { transform: translateX(2px); }
+}
+
+
+/* ---------- 4) esconde o resto da interface ---------- */
+
+#telaFase.fase-derrota .help-btn,
+#telaFase.fase-derrota #btnPausarFase,
+#telaFase.fase-derrota .mapa-btn,
+#telaFase.fase-derrota .fase-feedback {
+    display: none !important;      /* a mensagem agora aparece no toast */
+}
+
+/* o botão Responder real fica escondido; o botão fixo
+   "Tentar novamente" (criado pelo JS) dispara o clique nele */
+#telaFase.fase-derrota #btnResponderFase {
+    visibility: hidden;
+}
+
+
+/* ---------- movimento reduzido: sem tremor nem pulsos ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #telaFase.fase-derrota .fase-header,
+    #telaFase.fase-derrota .fase-pergunta,
+    #telaFase.fase-derrota .fase-partitura,
+    #telaFase.fase-derrota .fase-alternativas,
+    #telaFase.fase-derrota .fase-container::after {
+        animation: none;
+    }
+
+    #telaFase.fase-derrota .fase-container::before {
+        animation: fase-derrota-escurecer .4s ease both;
+    }
+}
+
+
+/* =====================================================
+   VITÓRIA — mesma animação da derrota, em verde
+   -----------------------------------------------------
+   O estado é a classe .fase-vitoria em #telaFase,
+   colocada por vitoria.js quando o balão de feedback verde
+   (.correto/.correta) aparece, e removida ao clicar em
+   "Continuar" ou ao sair da fase.
+
+   Sequência (≈ 1,4s):
+     1. clarão verde nas bordas
+     2. a interface dá um "pulinho" de comemoração
+     3. a tela escurece, desfoca e perde a cor
+     4. a mensagem aparece num toast no topo + botão Continuar
+     5. pulsação lenta de cor nas bordas
+   ===================================================== */
+
+#telaFase.fase-vitoria {
+    --vitoria-cor: rgba(111, 191, 115, .80);
+}
+
+
+/* ---------- 1) cortina escura ---------- */
+
+#telaFase.fase-vitoria .fase-container::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    pointer-events: auto;
+
+    background: radial-gradient(ellipse at center, rgba(8, 18, 10, .88) 0%, rgba(1, 3, 1, .97) 100%);
+    -webkit-backdrop-filter: blur(6px) grayscale(.9);
+    backdrop-filter: blur(6px) grayscale(.9);
+
+    animation: fase-derrota-escurecer .9s ease .35s both;
+}
+
+
+/* ---------- 2) clarão verde + pulsação nas bordas ---------- */
+
+#telaFase.fase-vitoria .fase-container::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 41;
+    pointer-events: none;
+
+    background: radial-gradient(ellipse at center, transparent 30%, var(--vitoria-cor) 135%);
+
+    animation:
+        fase-derrota-clarao 1.5s ease-out both,
+        fase-derrota-respirar 3.2s ease-in-out 1.5s infinite;
+}
+
+
+/* ---------- 3) pulinho de comemoração (em vez do tremor) ---------- */
+
+#telaFase.fase-vitoria .fase-header,
+#telaFase.fase-vitoria .fase-pergunta,
+#telaFase.fase-vitoria .fase-partitura,
+#telaFase.fase-vitoria .fase-alternativas {
+    animation: fase-vitoria-pulo .45s cubic-bezier(.34, 1.56, .64, 1) both;
+}
+
+@keyframes fase-vitoria-pulo {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.035); }
+    100% { transform: scale(1); }
+}
+
+
+/* ---------- 4) esconde o resto; o balão vira toast ---------- */
+
+#telaFase.fase-vitoria .help-btn,
+#telaFase.fase-vitoria #btnPausarFase,
+#telaFase.fase-vitoria .mapa-btn {
+    display: none !important;
+}
+
+#telaFase.fase-vitoria .fase-feedback {
+    display: none !important;   /* a mensagem agora aparece no toast */
+}
+
+#telaFase.fase-vitoria #btnResponderFase {
+    visibility: hidden;         /* o botão fixo "Continuar" dispara o clique nele */
+}
+
+
+/* ---------- movimento reduzido ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #telaFase.fase-vitoria .fase-header,
+    #telaFase.fase-vitoria .fase-pergunta,
+    #telaFase.fase-vitoria .fase-partitura,
+    #telaFase.fase-vitoria .fase-alternativas,
+    #telaFase.fase-vitoria .fase-container::after {
+        animation: none;
+    }
+
+    #telaFase.fase-vitoria .fase-container::before {
+        animation: fase-derrota-escurecer .4s ease both;
+    }
+}
+
+
+/* =====================================================
+   TOAST DE VITÓRIA + BOTÃO CONTINUAR
+   -----------------------------------------------------
+   Criados por vitoria.js dentro de #telaFase
+   quando o acerto é detectado. Ficam fixos na tela
+   (toast no topo, botão embaixo) e a tela permanece
+   escura até o jogador clicar em "Continuar".
+   ===================================================== */
+
+.fase-toast {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + clamp(14px, 4vh, 36px));
+    left: 50%;
+    z-index: 60;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    width: max-content;
+    max-width: min(92vw, 520px);
+    padding: clamp(10px, 2vh, 14px) clamp(16px, 4vw, 24px);
+    box-sizing: border-box;
+
+    font-family: var(--font-display, inherit);
+    font-weight: 700;
+    font-size: clamp(13px, 2.8vw, 17px);
+    letter-spacing: .03em;
+    line-height: 1.35;
+    text-align: left;
+    color: #d9ffe4;
+
+    background: linear-gradient(180deg, #1c3d2a, #0e2117 85%);
+    border: 1px solid #6fbf73;
+    border-radius: 14px;
+    box-shadow:
+        0 14px 34px rgba(0, 0, 0, .6),
+        0 0 0 1px rgba(111, 191, 115, .18),
+        0 0 26px rgba(111, 191, 115, .35),
+        inset 0 1px 0 rgba(255, 255, 255, .1);
+
+    transform: translateX(-50%);
+    pointer-events: none;
+    animation: fase-toast-entrada .6s cubic-bezier(.2, .9, .3, 1.25) .5s both;
+}
+
+.fase-toast i {
+    flex: 0 0 auto;
+    font-size: 1.5em;
+    color: #8fe39a;
+    filter: drop-shadow(0 0 8px rgba(143, 227, 154, .6));
+}
+
+@keyframes fase-toast-entrada {
+    from { opacity: 0; transform: translate(-50%, -34px) scale(.92); }
+    to   { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+.fase-acao-btn {
+    position: fixed;
+    left: 50%;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(20px, 6vh, 48px));
+    z-index: 60;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    width: min(86vw, 300px);
+    height: clamp(48px, 7.5vh, 58px);
+    padding: 0 clamp(20px, 5vw, 36px);
+
+    font-family: var(--font-display, inherit);
+    font-weight: 700;
+    font-size: clamp(14px, 3vw, 17px);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--gold-bright, #f5d27a);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .7);
+
+    background: linear-gradient(180deg, #1f6a4d 0%, #174d39 55%, #0f3326 100%);
+    border: 1px solid var(--gold-deep, #b8903a);
+    border-radius: 12px;
+    box-shadow:
+        0 5px 0 #08201a,
+        0 14px 26px rgba(0, 0, 0, .55),
+        0 0 22px rgba(111, 191, 115, .3),
+        inset 0 1px 0 rgba(255, 255, 255, .14);
+
+    cursor: pointer;
+    transform: translateX(-50%);
+    animation:
+        fase-continuar-entrada .6s cubic-bezier(.2, .9, .3, 1.2) 1s both,
+        fase-continuar-pulso 2.4s ease-in-out 1.8s infinite;
+    transition: filter .2s ease;
+}
+
+.fase-acao-btn:hover  { filter: brightness(1.12); }
+
+.fase-acao-btn:active {
+    transform: translateX(-50%) translateY(3px);
+    box-shadow:
+        0 2px 0 #08201a,
+        0 8px 18px rgba(0, 0, 0, .55),
+        inset 0 1px 0 rgba(255, 255, 255, .14);
+}
+
+.fase-acao-btn:focus-visible {
+    outline: 2px solid var(--gold-bright, #f5d27a);
+    outline-offset: 3px;
+}
+
+@keyframes fase-continuar-entrada {
+    from { opacity: 0; transform: translate(-50%, 22px) scale(.92); }
+    to   { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+@keyframes fase-continuar-pulso {
+    0%, 100% { box-shadow: 0 5px 0 #08201a, 0 14px 26px rgba(0,0,0,.55), 0 0 14px rgba(111,191,115,.25), inset 0 1px 0 rgba(255,255,255,.14); }
+    50%      { box-shadow: 0 5px 0 #08201a, 0 14px 26px rgba(0,0,0,.55), 0 0 30px rgba(111,191,115,.6),  inset 0 1px 0 rgba(255,255,255,.14); }
+}
+
+/* ---------- texto do toast: título + linha de apoio ---------- */
+
+.fase-toast-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.fase-toast-texto strong {
+    font-weight: 700;
+    letter-spacing: .04em;
+}
+
+.fase-toast-texto small {
+    font-family: var(--font-body, inherit);
+    font-style: italic;
+    font-weight: 400;
+    font-size: .82em;
+    letter-spacing: 0;
+    line-height: 1.3;
+    opacity: .9;
+}
+
+/* ---------- variante: ERROU (vermelho) ---------- */
+
+.fase-toast--derrota {
+    color: #ffe1df;
+    background: linear-gradient(180deg, #3d1c1c, #210e0e 85%);
+    border-color: #c1453f;
+    box-shadow:
+        0 14px 34px rgba(0, 0, 0, .6),
+        0 0 0 1px rgba(193, 69, 63, .2),
+        0 0 26px rgba(193, 69, 63, .4),
+        inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+
+.fase-toast--derrota i {
+    color: #ff8a80;
+    filter: drop-shadow(0 0 8px rgba(255, 138, 128, .6));
+}
+
+/* ---------- variante: TEMPO ESGOTADO (âmbar) ---------- */
+
+.fase-toast--tempo {
+    color: #ffecc8;
+    background: linear-gradient(180deg, #3f2a0d, #221505 85%);
+    border-color: #e0a542;
+    box-shadow:
+        0 14px 34px rgba(0, 0, 0, .6),
+        0 0 0 1px rgba(224, 165, 66, .2),
+        0 0 26px rgba(224, 165, 66, .4),
+        inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+
+.fase-toast--tempo i {
+    color: #f2b357;
+    filter: drop-shadow(0 0 8px rgba(242, 179, 87, .6));
+}
+
+/* ---------- variante do botão: TENTAR NOVAMENTE ---------- */
+
+.fase-acao-btn--derrota {
+    background: linear-gradient(180deg, #8a2f28 0%, #6e211d 55%, #4a1712 100%);
+    box-shadow:
+        0 5px 0 #3d0f0c,
+        0 14px 26px rgba(0, 0, 0, .55),
+        0 0 22px rgba(193, 69, 63, .3),
+        inset 0 1px 0 rgba(255, 255, 255, .12);
+    animation:
+        fase-continuar-entrada .6s cubic-bezier(.2, .9, .3, 1.2) 1s both,
+        fase-acao-pulso-derrota 2.4s ease-in-out 1.8s infinite;
+}
+
+.fase-acao-btn--derrota:active {
+    box-shadow:
+        0 2px 0 #3d0f0c,
+        0 8px 18px rgba(0, 0, 0, .55),
+        inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+
+@keyframes fase-acao-pulso-derrota {
+    0%, 100% { box-shadow: 0 5px 0 #3d0f0c, 0 14px 26px rgba(0,0,0,.55), 0 0 14px rgba(193,69,63,.25), inset 0 1px 0 rgba(255,255,255,.12); }
+    50%      { box-shadow: 0 5px 0 #3d0f0c, 0 14px 26px rgba(0,0,0,.55), 0 0 30px rgba(193,69,63,.65), inset 0 1px 0 rgba(255,255,255,.12); }
+}
+
+@media (max-width: 380px) {
+    .fase-toast i { display: none; }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+
+    .fase-toast,
+    .fase-acao-btn {
+        animation: fase-derrota-escurecer .4s ease .4s both;
+    }
+}
+
+
+/* =====================================================
+   ANIMAÇÃO DE PONTUAÇÃO ("+100 pts", "+50 pts", "0 pts")
+   Criada dinamicamente por mostrarAnimacaoPontuacao()
+   ===================================================== */
+
+.animacao-pontuacao-mestres {
+    position: fixed;          /* left/top definidos via JS */
+    z-index: 9999;            /* acima da tela da fase e da cortina escura */
+    pointer-events: none;     /* nunca bloqueia cliques */
+
+    font-family: var(--font-display, "Cinzel", serif);
+    font-weight: 700;
+    font-size: clamp(30px, 7vw, 54px);
+    letter-spacing: .04em;
+    line-height: 1;
+    white-space: nowrap;
+
+    color: var(--gold-bright, #f5d27a);
+    text-shadow:
+        0 2px 0 #2a1208,
+        0 4px 10px rgba(0, 0, 0, .75),
+        0 0 16px rgba(245, 210, 122, .45);
+
+    opacity: 0;
+    transform: translate(-50%, -50%);
+    animation: pontuacao-mestres-subir 1.4s ease-out forwards;
+}
+
+/* 0 pontos: dourado apagado, sem brilho */
+.animacao-pontuacao-mestres--zero {
+    color: #b9a77c;
+    text-shadow:
+        0 2px 0 #2a1208,
+        0 4px 10px rgba(0, 0, 0, .75);
+}
+
+@keyframes pontuacao-mestres-subir {
+    0%   { opacity: 0; transform: translate(-50%, calc(-50% + 20px)) scale(.6); }
+    20%  { opacity: 1; transform: translate(-50%, calc(-50% - 6px))  scale(1.25); }
+    35%  { opacity: 1; transform: translate(-50%, calc(-50% - 14px)) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, calc(-50% - 70px)) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animacao-pontuacao-mestres {
+        animation-name: pontuacao-mestres-fade;
+    }
+
+    @keyframes pontuacao-mestres-fade {
+        0%, 20%, 70% { opacity: 1; }
+        100%         { opacity: 0; }
+    }
+}
+
+/* =====================================================
+   PONTOS NO MAPA — acrescente ao FINAL do game.css
+   Painel fixo (um por mapa, só aparece com o mapa visível),
+   barra com a marca da meta e nota de cada fase.
+   Ajuste a posição pelas variáveis abaixo.
+   ===================================================== */
+
+:root {
+    --mapa-pontos-bottom: 12px;      /* distância da borda de baixo */
+    --mapa-pontos-largura: 420px;    /* largura máxima do painel */
+    --mapa-pontos-fundo: rgba(30, 18, 8, .94);
+    --mapa-pontos-borda: rgba(214, 170, 90, .55);
+    --mapa-pontos-texto: #f3d9a0;
+    --mapa-pontos-ouro: #e0b04f;
+    --mapa-pontos-verde: #5fc47a;
+}
+
+.mapa-pontos {
+    position: fixed;
+    left: 50%;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + var(--mapa-pontos-bottom));
+    transform: translateX(-50%);
+    z-index: 20;
+
+    box-sizing: border-box;
+    width: min(calc(100vw - 24px), var(--mapa-pontos-largura));
+    padding: .55rem .8rem .65rem;
+
+    background: var(--mapa-pontos-fundo);
+    color: var(--mapa-pontos-texto);
+    border: 1px solid var(--mapa-pontos-borda);
+    border-radius: 14px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .4);
+
+    font-size: clamp(.72rem, 2.6vw, .88rem);
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+
+    pointer-events: none;
+    user-select: none;
+}
+
+.mapa-pontos__linha {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .15rem .8rem;
+    margin-bottom: .4rem;
+}
+
+.mapa-pontos__total {
+    font-weight: 800;
+    letter-spacing: .02em;
+    white-space: nowrap;
+}
+
+.mapa-pontos__meta {
+    font-size: .92em;
+    opacity: .9;
+    text-align: right;
+}
+
+.mapa-pontos__meta strong {
+    color: #fff;
+}
+
+/* ---------- barra de progresso ---------- */
+
+.mapa-pontos__barra {
+    position: relative;
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .14);
+    overflow: visible;
+}
+
+.mapa-pontos__preenchimento {
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #b8802a, var(--mapa-pontos-ouro));
+    transition: width .6s ease;
+}
+
+/* traço que marca a meta para liberar o próximo nível */
+.mapa-pontos__marco {
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    width: 3px;
+    margin-left: -1.5px;
+    border-radius: 2px;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .55);
+}
+
+/* meta atingida */
+.mapa-pontos--completo .mapa-pontos__preenchimento {
+    background: linear-gradient(90deg, #3e9a5a, var(--mapa-pontos-verde));
+}
+
+.mapa-pontos--completo .mapa-pontos__meta {
+    color: var(--mapa-pontos-verde);
+    font-weight: 700;
+}
+
+/* ---------- nota de cada fase no botão do mapa ---------- */
+
+.fase-pontos {
+    display: block;
+    margin-top: .25rem;
+    font-size: .72rem;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: .02em;
+    text-align: center;
+    color: var(--mapa-pontos-texto);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
+    pointer-events: none;
+}
+
+.fase-pontos--maximo {
+    color: var(--mapa-pontos-ouro);
+}
+
+/* celulares baixos / paisagem: painel mais compacto */
+@media (max-height: 520px) {
+
+    .mapa-pontos {
+        padding: .35rem .6rem .45rem;
+    }
+
+    .mapa-pontos__linha {
+        margin-bottom: .25rem;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .mapa-pontos__preenchimento {
+        transition: none;
+    }
+
+}
