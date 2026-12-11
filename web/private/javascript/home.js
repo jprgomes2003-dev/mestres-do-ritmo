@@ -5,19 +5,19 @@ let firebaseConectado = false;
 
 try {
     const configuracaoFirebase = {
-          apiKey: "AIzaSyDCK1GikaMX3LpgfdSuMLDb6QNzkLlcmcw",
+          apiKey: "*****************************",
 
             authDomain: "mestres-do-ritmo.firebaseapp.com",
 
-            databaseURL: "https://mestres-do-ritmo-default-rtdb.firebaseio.com",
+            databaseURL: "***********************************",
 
             projectId: "mestres-do-ritmo",
 
             storageBucket: "mestres-do-ritmo.firebasestorage.app",
 
-            messagingSenderId: "814687660145",
+            messagingSenderId: "************",
 
-            appId: "1:814687660145:web:c9c0b5d96e12d1092e53d0"
+            appId: "****************************8"
 
 
     };
