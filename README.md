@@ -1,44 +1,110 @@
-🎼 Mestres do Ritmo
+# 🎼 Mestres do Ritmo
 
-Jogo educativo web voltado ao ensino e à prática de teoria musical e percepção rítmica, desenvolvido como Trabalho de Conclusão de Curso (TCC).
+Jogo educativo web para apoiar a aprendizagem da **percepção de compasso rítmico**, desenvolvido como Trabalho de Graduação (TG) do curso de Sistemas de Informação da Universidade de Taubaté (Unitau).
 
-🎯 Sobre o Projeto
+## 🎯 Sobre o projeto
 
-O Mestres do Ritmo utiliza uma interface interativa com temática de orquestra (arquitetura SPA) para guiar o jogador por diferentes níveis de dificuldade e fases musicais, oferecendo feedback visual e sonoro em tempo real.
+O Mestres do Ritmo é um **quiz musical** com interface temática de orquestra e arquitetura SPA (uma única página). O jogador ouve um trecho musical, analisa a partitura e escolhe a **fórmula de compasso** correta (2/4, 3/4, 4/4, 6/8, 12/8 e outras), dentro de um tempo limite.
 
-Funcionalidades Principais
+### Funcionalidades
 
-• Autenticação Híbrida: Login e cadastro convencional via PHP/PostgreSQL e autenticação externa com contas Google via Firebase Authentication.
-• Serviço de E-mail: Envio automatizado de mensagens transacionais (confirmação de e-mail) via SMTP com PHPMailer.
-• Dashboard: Acompanhamento de desempenho e progresso do jogador.
-• Progressão de Fases: Seleção de dificuldade e mapa de fases interativo.
-• Gameplay Musical: Desafios práticos de ritmo e teoria musical.
+- **Três níveis de dificuldade:** Iniciante e Intermediário (5 fases cada) e Avançado (desafio final), com mapa de fases interativo.
+- **Partida:** partitura sincronizada com o áudio, alternativas de resposta e cronômetro.
+- **Pontuação e progressão:** 100 pontos para acertos em até 30 s e 50 depois disso; os níveis são liberados por pontos.
+- **Apoio ao jogador:** tutorial com o Maestro Valentim e Manual do Maestro, que pausa o cronômetro por até 15 s.
+- **Dashboard:** partidas jogadas e pontuação acumulada.
+- **Autenticação híbrida:** cadastro e login com e-mail e senha (PHP/PostgreSQL) ou com conta Google (Firebase Authentication). O servidor valida o token do Firebase.
+- **Confirmação de e-mail:** o cadastro envia um link de confirmação via SMTP (PHPMailer).
 
-🛠️ Tecnologias Utilizadas
+## 🛠️ Tecnologias
 
-• Frontend: HTML5, CSS3, JavaScript (arquitetura SPA)
-• Backend: PHP
-• Banco de Dados: PostgreSQL
-• Autenticação Externa: Firebase Authentication (Login com Google)
-• Envio de E-mails: PHPMailer (SMTP)
-• Servidor Web: Apache
+| Camada | Tecnologias |
+|---|---|
+| Front-end | HTML5, CSS3, JavaScript, Bootstrap 5 e Bootstrap Icons |
+| Back-end | PHP (PDO), sessões PHP |
+| Banco de dados | PostgreSQL |
+| Autenticação externa | Firebase Authentication (login com Google) |
+| E-mail | PHPMailer (SMTP) |
+| Dependências PHP | Composer (PHPMailer e phpdotenv) |
+| Servidor | Apache (XAMPP) |
+| Material musical | Composições próprias, feitas no MuseScore |
 
-🎥 Demonstração
+## 🎥 Demonstração
 
-Assista ao vídeo do sistema em execução: Clique aqui para acessar no YouTube
-https://youtu.be/3A4WIQYTQys?si=4-7fJgar7fSUsaa5
+[Assista ao sistema em execução no YouTube](https://youtu.be/3A4WIQYTQys)
 
-🚀 Como Executar o Projeto Localmente
+## 📁 Estrutura do projeto
 
-1. Clone este repositório:bash
-git clone https://github.com/SEU-USUARIO/mestres-do-ritmo.git
-Use o código com cuidado.
-2. Mova a pasta do projeto para o diretório do seu servidor local (ex.: htdocs no XAMPP ou www no WAMP).
-3. Banco de Dados: Crie o banco de dados no PostgreSQL, execute o script SQL de criação das tabelas (disponível na pasta do projeto) e configure as credenciais de conexão no arquivo PHP correspondente.
-4. Autenticação Google: Insira suas chaves de API do Firebase Authentication no arquivo de configuração do cliente para habilitar o login com Google.
-5. Serviço de E-mail (SMTP): Configure o host SMTP, porta, endereço de e-mail e senha de aplicativo nas configurações do PHPMailer.
-6. Inicie o servidor Apache (com as extensões pgsql/pdo_pgsql e openssl habilitadas no PHP) e acesse pelo navegador: http://localhost/nome-da-pasta.
+```
+game-music/
+├── .env.example          ← modelo das configurações (copie para .env)
+├── composer.json         ← dependências PHP
+├── database/
+│   └── banco.sql         ← criação das tabelas
+└── web/
+    ├── public/           ← página, estilos, imagens, partituras e músicas
+    └── private/
+        ├── javascript/   ← lógica do jogo
+        └── php/          ← endpoints do back-end
+```
 
-👨‍💻 Autoria
+Documentação detalhada em `docs/`: `README_JavaScript.md`, `README_PHP.md` e `README_public.md`.
 
-Desenvolvido por João Pedro Rocha Gomes e Enzo Bittencourt Pedrosa como requisito para obtenção do grau de Sistemas de Informação — 2026.
+## 🚀 Como executar localmente
+
+### Requisitos
+
+- Apache e PHP 8 ou superior, com as extensões `pdo_pgsql`, `openssl`, `mbstring` e (de preferência) `curl`
+- PostgreSQL
+- Composer
+- Um projeto no Firebase com o login Google ativado
+- Uma conta de e-mail com SMTP (por exemplo, uma senha de app do Gmail)
+
+### Passo a passo
+
+1. **Clone o repositório** dentro da pasta do servidor (por exemplo, `htdocs` do XAMPP):
+
+   ```bash
+   git clone https://github.com/SEU-USUARIO/mestres-do-ritmo.git game-music
+   cd game-music
+   ```
+
+2. **Instale as dependências PHP:**
+
+   ```bash
+   composer install
+   ```
+
+3. **Crie o banco de dados** no PostgreSQL e execute o script `database/banco.sql`. Depois cadastre os níveis, as fases, as músicas, os compassos e as alternativas (veja `docs/README_PHP.md`).
+
+4. **Configure o `.env`:** copie o modelo e preencha com os seus dados.
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   Principais variáveis: `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`, `APP_URL`, `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, `SMTP_PORT`, `SMTP_SECURE` e `SMTP_FROM`.
+
+5. **Configure o Firebase:**
+   - No `web/private/javascript/home.js`, troque o objeto de configuração do Firebase pelo do seu projeto.
+   - No `web/private/php/firebase_token.php`, ajuste `FIREBASE_PROJECT_ID` para o ID do seu projeto.
+   - No console do Firebase, autorize o domínio (por exemplo, `localhost`) na lista de domínios do login.
+
+6. **Inicie o Apache e o PostgreSQL** e abra no navegador:
+
+   ```
+   http://localhost/game-music/web/public/index.html
+   ```
+
+> O jogo carrega Bootstrap, fontes e Firebase pela internet. Sem conexão, a página perde o estilo e o login com Google não funciona.
+
+## ⚠️ Limitações
+
+- Versão alfa: os testes foram internos e verificaram o **funcionamento** do sistema, não a eficácia pedagógica.
+- O conteúdo se concentra na identificação de fórmulas de compasso, e o jogo foi feito para a web.
+
+## 👨‍💻 Autoria
+
+Desenvolvido por **Enzo Bittencourt Pedrosa** e **João Pedro Rocha Gomes**, como requisito para a obtenção do grau de Bacharel em Sistemas de Informação pela Universidade de Taubaté (Unitau), em 2026.
+
+Orientador: Prof. Dr. Luis Fernando de Almeida.
