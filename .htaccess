@@ -1,0 +1,14 @@
+
+<FilesMatch "^(\.env.*|\.git.*|composer\.(json|lock)|gitignore\.txt)$|\.(sql|bak|log)$">
+    Require all denied
+</FilesMatch>
+
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(vendor|\.git)(/|$) - [F,L]
+    RewriteRule ^web/private/banco(/|$) - [F,L]
+</IfModule>
+
+
+Options -Indexes
